@@ -10,6 +10,6 @@ public class ContractValidator {
                 .task(task)
                 .isPassed(passed)
                 .actualStatusCode(actualStatusCode)
-                .errorMessage("").build();
+                .errorMessage(errorMessage).build();
     }
 }
