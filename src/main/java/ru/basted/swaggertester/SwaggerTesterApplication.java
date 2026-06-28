@@ -20,8 +20,7 @@ public class SwaggerTesterApplication {
         );
 
         endpoints.forEach(endpointTask -> {
-            int status = apiClient.executeRequest(endpointTask, "http://localhost:8080");
-            System.out.println(endpointTask.getPath() + "(" + endpointTask.getMethod() + ")" + ":" + status);
+            System.out.println(apiClient.executeRequest(endpointTask, "http://localhost:8080"));
         });
     }
 

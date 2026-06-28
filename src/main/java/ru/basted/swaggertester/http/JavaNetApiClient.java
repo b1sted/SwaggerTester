@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ru.basted.swaggertester.model.EndpointTask;
+import ru.basted.swaggertester.model.TestResult;
+import ru.basted.swaggertester.validator.ContractValidator;
 
 public class JavaNetApiClient implements ApiClient {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -16,7 +18,7 @@ public class JavaNetApiClient implements ApiClient {
     private String createdId = "1";
 
     @Override
-    public int executeRequest(EndpointTask task, String baseUrl) {
+    public TestResult executeRequest(EndpointTask task, String baseUrl) {
         String method = task.getMethod().toString();
         String requestPayload = task.getRequestPayload();
 
@@ -38,11 +40,17 @@ public class JavaNetApiClient implements ApiClient {
             HttpResponse<String> response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
 
             int statusCode = response.statusCode();
-            if (method.equals("POST") && statusCode != 404) {
+
+            if (method.equals("POST") && statusCode == 201) {
                 extractCreatedAccountId(response.body());
             }
 
-            return statusCode;
+            String errorMessage = "";
+            if (String.valueOf(statusCode).charAt(0) != '2' && statusCode != 404) {
+                errorMessage = extractErrorMessage(response.body());
+            }
+
+            return ContractValidator.validate(task, statusCode, errorMessage);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -51,5 +59,10 @@ public class JavaNetApiClient implements ApiClient {
     private void extractCreatedAccountId(String responseBody) throws Exception {
         JsonNode node = objectMapper.readTree(responseBody);
         createdId = node.path("id").asText();
+    }
+
+    private String extractErrorMessage(String responseBody) throws Exception {
+        JsonNode node = objectMapper.readTree(responseBody);
+        return node.path("message").asText();
     }
 }
