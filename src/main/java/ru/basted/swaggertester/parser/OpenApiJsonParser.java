@@ -1,9 +1,12 @@
 package ru.basted.swaggertester.parser;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +27,7 @@ public class OpenApiJsonParser implements SwaggerParser {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final String token = Dotenv.load().get("BASIC_AUTHENTICATION");
+    private final Set<String> methodsWithBody = Set.of("POST", "PUT", "PATCH");
 
     @Override
     public List<EndpointTask> parse(String source) {
@@ -35,7 +39,7 @@ public class OpenApiJsonParser implements SwaggerParser {
 
         return openAPI.getPaths().entrySet().stream()
                 .flatMap(entry -> toTaskStream(openAPI, entry.getKey(), entry.getValue()))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     private Stream<EndpointTask> toTaskStream(OpenAPI openAPI, String path, PathItem pathItem) {
@@ -53,18 +57,14 @@ public class OpenApiJsonParser implements SwaggerParser {
 
         String jsonPayload = extractPayload(openAPI, op);
 
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Authorization", "Basic " + token);
-        headers.put("Content-Type", "application/json");
-
         return op.getResponses().keySet().stream()
-                .filter(status -> status.matches("\\d+"))
+                .filter(status -> status.matches("^(?!409|400$)\\d+$"))
                 .map(status -> EndpointTask.builder()
                         .path(path)
                         .method(method)
                         .requestPayload(jsonPayload)
                         .expectedStatus(Integer.parseInt(status))
-                        .headers(headers)
+                        .headers(getHeaders(method, status))
                         .build()
                 );
     }
@@ -83,6 +83,20 @@ public class OpenApiJsonParser implements SwaggerParser {
                         return "{}";
                     }
                 })
-                .orElse("{}");
+                .orElse("");
+    }
+
+    private Map<String, String> getHeaders(PathItem.HttpMethod method, String responseCode) {
+        Map<String, String> headers = new HashMap<>();
+
+        if (!responseCode.equals("404")) {
+            headers.put("Authorization", "Basic " + token);
+        }
+
+        if (methodsWithBody.contains(method.toString())) {
+            headers.put("Content-Type", "application/json");
+        }
+
+        return headers;
     }
 }
