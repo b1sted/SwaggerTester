@@ -3,14 +3,20 @@ package ru.basted.swaggertester;
 import java.util.Comparator;
 import java.util.List;
 
+import ru.basted.swaggertester.formatter.OutputFormatter;
 import ru.basted.swaggertester.http.JavaNetApiClient;
 import ru.basted.swaggertester.model.EndpointTask;
+import ru.basted.swaggertester.model.TestResult;
+import ru.basted.swaggertester.model.TestStatistics;
 import ru.basted.swaggertester.parser.OpenApiJsonParser;
 
 public class SwaggerTesterApplication {
     public static void main(String[] args) {
         OpenApiJsonParser parser = new OpenApiJsonParser();
         JavaNetApiClient apiClient = new JavaNetApiClient();
+        TestStatistics testStatistics = new TestStatistics();
+
+        System.out.println("[START] Swagger Contract Testing\n");
 
         List<EndpointTask> endpoints = parser.parse("http://localhost:8080/v3/api-docs");
         endpoints.sort(Comparator
@@ -20,8 +26,11 @@ public class SwaggerTesterApplication {
         );
 
         endpoints.forEach(endpointTask -> {
-            System.out.println(apiClient.executeRequest(endpointTask, "http://localhost:8080"));
+            TestResult testResult = apiClient.executeRequest(endpointTask, "http://localhost:8080");
+            OutputFormatter.printTestResult(testResult, testStatistics);
         });
+
+        OutputFormatter.printGrandTotal(testStatistics);
     }
 
     private static String getBaseResource(String path) {
