@@ -85,34 +85,24 @@ public class OpenApiDataGenerator {
             return "2026-06-27T22:00:00Z";
         }
 
-        if (fieldName.contains("name") || fieldName.contains("fullName")) {
-            return faker.name().fullName();
+        if (fieldName == null) {
+            return faker.lorem().word();
         }
 
-        if (fieldName.contains("username")) {
-            return faker.credentials().username();
-        }
+        String lowerFieldName = fieldName.toLowerCase();
 
-        if (fieldName.contains("email") || fieldName.contains("mail")) {
+        if (lowerFieldName.contains("mail")) {
             return faker.internet().emailAddress();
         }
 
-        if (fieldName.contains("password")) {
-            return faker.credentials().password();
-        }
-
-        if (fieldName.contains("role")) {
-            return "user";
-        }
-
-        if (fieldName.contains("department")) {
-            return faker.company().industry();
-        }
-
-        if (fieldName.contains("position")) {
-            return faker.name().title();
-        }
-
-        return faker.lorem().word();
+        return switch (fieldName) {
+            case "username" -> faker.credentials().username();
+            case "name", "fullName" -> faker.name().fullName();
+            case "password" -> faker.credentials().password();
+            case "role" -> "user";
+            case "department" -> faker.company().industry();
+            case "position" -> faker.name().title();
+            default -> faker.lorem().word();
+        };
     }
 }
