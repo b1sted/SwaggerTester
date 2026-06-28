@@ -1,6 +1,5 @@
 HELP.md
 target/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -41,8 +40,11 @@ build/
 **/src/main/resources/application-prod.yml
 
 ### Assemblers and log files ###
-.mvn/
+dependency-reduced-pom.xml
+.mvn/**/*
 !/.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
 log/
 *.log
 
