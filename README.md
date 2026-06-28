@@ -7,6 +7,9 @@
 </p>
 <p align="center">
     <img src="https://img.shields.io/badge/Java-21-blue?style=flat-square&logo=openjdk" alt="Java 21">
+    <a href="https://github.com/b1sted/SwaggerTester/releases/latest">
+        <img src="https://img.shields.io/github/v/release/b1sted/SwaggerTester?style=flat-square&label=Release" alt="Release Version">
+    </a>
     <a href="#license">
         <img src="https://img.shields.io/badge/License-GNU%20GPL%20v3.0-yellow?style=flat-square" alt="License" />
     </a>
